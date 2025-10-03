@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pengumpulan Tugas Online SMAN 1 Bogor</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        /* Custom styles for animations and other elements */
+        .view {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .view.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Style for file input */
+        .file-input-label {
+            display: inline-block;
+            padding: 12px 20px;
+            background-color: #4f46e5;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .file-input-label:hover {
+            background-color: #4338ca;
+        }
+        .file-input {
+            display: none;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+    </style>
+</head>
+<body class="antialiased text-gray-800">
+
+    <!-- Main Application Container -->
+    <div id="app" class="min-h-screen">
+        <!-- Loading Spinner -->
+        <div id="loading-spinner" class="fixed inset-0 bg-white bg-opacity-75 flex items-center justify-center z-50">
+            <i class="fas fa-spinner fa-spin text-4xl text-indigo-600"></i>
+        </div>
+
+        <!-- Header -->
+        <header id="app-header" class="bg-white shadow-md p-4 flex justify-between items-center hidden">
+            <div class="flex items-center space-x-3">
+                <i class="fas fa-book-reader text-2xl text-indigo-600"></i>
+                <h1 class="text-xl font-bold text-gray-800">SMAN 1 Bogor - Platform Tugas Online</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span id="user-info" class="text-sm font-medium"></span>
+                <button id="logout-button" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg transition duration-300">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Keluar
+                </button>
+            </div>
+        </header>
+
+        <!-- Login View -->
+        <div id="login-view" class="view active">
+            <div class="flex items-center justify-center min-h-screen bg-gray-100">
+                <div class="w-full max-w-md p-8 space-y-8 bg-white rounded-2xl shadow-lg">
+                    <div class="text-center">
+                        <i class="fas fa-school text-5xl text-indigo-600 mb-2"></i>
+                        <h1 class="text-2xl font-extrabold text-gray-900">SMAN 1 Bogor</h1>
+                        <h2 class="text-3xl font-extrabold text-gray-900">Selamat Datang!</h2>
+                        <p class="mt-2 text-sm text-gray-600">Silakan masukkan kata sandi dan pilih peran Anda</p>
+                    </div>
+
+                    <div id="login-error" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-xl relative" role="alert">
+                        <strong class="font-bold">Gagal!</strong>
+                        <span class="block sm:inline">Kata sandi salah.</span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Password Input Field -->
+                        <div>
+                            <label for="password-input" class="sr-only">Kata Sandi</label>
+                            <input id="password-input" name="password" type="password" required class="relative block w-full px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-xl focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="Masukkan Kata Sandi">
+                        </div>
+                        
+                        <!-- Role Selection Buttons -->
+                        <button data-role="student" class="login-btn w-full flex items-center justify-center py-3 px-4 text-sm font-medium rounded-xl text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-transform transform hover:scale-[1.02]">
+                            <i class="fas fa-user-graduate mr-3"></i>Masuk sebagai Siswa
+                        </button>
+                        <button data-role="teacher" class="login-btn w-full flex items-center justify-center py-3 px-4 text-sm font-medium rounded-xl text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 transition-transform transform hover:scale-[1.02]">
+                            <i class="fas fa-chalkboard-teacher mr-3"></i>Masuk sebagai Guru
+                        </button>
+                         <button data-role="admin" class="login-btn w-full flex items-center justify-center py-3 px-4 text-sm font-medium rounded-xl text-white bg-gray-600 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-transform transform hover:scale-[1.02]">
+                            <i class="fas fa-user-shield mr-3"></i>Masuk sebagai Admin
+                        </button>
+                    </div>
+                    <div class="text-center text-xs text-gray-400 mt-4">
+                        <p>Ini adalah versi demo. Akun pengguna akan dibuat otomatis.</p>
+                         <p class="font-mono mt-2 text-indigo-500 break-all" id="user-id-display"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <main id="main-content" class="p-4 md:p-8 hidden">
+            <!-- Student Dashboard View -->
+            <div id="student-dashboard-view" class="view">
+                <h2 class="text-2xl font-bold mb-4">Dasbor Siswa</h2>
+                <div id="student-subject-filters" class="flex flex-wrap gap-2 mb-6">
+                    <!-- Subject filter buttons will be injected here -->
+                </div>
+                <div id="student-assignments-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Assignment cards will be injected here -->
+                </div>
+            </div>
+
+            <!-- Teacher Dashboard View -->
+            <div id="teacher-dashboard-view" class="view">
+                 <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold">Dasbor Guru</h2>
+                    <button id="create-assignment-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300">
+                        <i class="fas fa-plus mr-2"></i>Buat Tugas Baru
+                    </button>
+                </div>
+                <div id="teacher-subject-filters" class="flex flex-wrap gap-2 mb-6">
+                    <!-- Subject filter buttons will be injected here -->
+                </div>
+                <div id="teacher-assignments-list" class="space-y-4">
+                    <!-- Teacher's assignment list will be here -->
+                </div>
+            </div>
+
+            <!-- Admin Dashboard View -->
+            <div id="admin-dashboard-view" class="view">
+                <h2 class="text-2xl font-bold mb-6">Dasbor Admin</h2>
+                <!-- User Management -->
+                <div class="bg-white p-6 rounded-xl shadow-md mb-8">
+                    <h3 class="text-xl font-semibold mb-4">Manajemen Pengguna</h3>
+                    <div id="admin-users-list" class="overflow-x-auto"></div>
+                </div>
+                <!-- Class Management -->
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                     <h3 class="text-xl font-semibold mb-4">Manajemen Kelas</h3>
+                    <div id="admin-classes-list" class="overflow-x-auto"></div>
+                </div>
+            </div>
+
+            <!-- Assignment Detail View (for Students) -->
+            <div id="assignment-detail-view" class="view">
+                <!-- Content will be injected by JS -->
+            </div>
+
+            <!-- Create/Edit Assignment View (for Teachers) -->
+            <div id="assignment-form-view" class="view">
+                 <div class="bg-white p-8 rounded-2xl shadow-lg max-w-4xl mx-auto">
+                    <h2 id="assignment-form-title" class="text-2xl font-bold mb-6">Buat Tugas Baru</h2>
+                    <form id="assignment-form" class="space-y-6">
+                        <input type="hidden" id="assignment-id-input">
+                        <div>
+                            <label for="assignment-title" class="block text-sm font-medium text-gray-700">Judul Tugas</label>
+                            <input type="text" id="assignment-title" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" required>
+                        </div>
+                        <div>
+                            <label for="assignment-subject" class="block text-sm font-medium text-gray-700">Mata Pelajaran</label>
+                            <input type="text" id="assignment-subject" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="e.g., Matematika, Sejarah" required>
+                        </div>
+                        <div>
+                            <label for="assignment-description" class="block text-sm font-medium text-gray-700">Deskripsi</label>
+                            <textarea id="assignment-description" rows="4" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" required></textarea>
+                        </div>
+                        <div>
+                            <label for="assignment-class" class="block text-sm font-medium text-gray-700">Pilih Kelas</label>
+                            <select id="assignment-class" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md" required>
+                                <!-- Class options will be populated here -->
+                            </select>
+                        </div>
+                        <div>
+                            <label for="assignment-due-date" class="block text-sm font-medium text-gray-700">Tenggat Waktu</label>
+                            <input type="datetime-local" id="assignment-due-date" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" required>
+                        </div>
+                        <div class="flex justify-end space-x-4">
+                            <button type="button" id="cancel-assignment-form" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-lg">Batal</button>
+                            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg">Simpan Tugas</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+             <!-- Submission Detail View (for Teachers) -->
+            <div id="submission-detail-view" class="view">
+                <div class="bg-white p-8 rounded-2xl shadow-lg max-w-5xl mx-auto">
+                    <button id="back-to-teacher-dashboard" class="mb-6 text-indigo-600 hover:text-indigo-800 font-semibold"><i class="fas fa-arrow-left mr-2"></i>Kembali ke Dasbor</button>
+                    <h2 id="submission-detail-title" class="text-2xl font-bold mb-6">Detail Pengumpulan Tugas</h2>
+                    <div id="submission-list-container">
+                        <!-- Submission list for an assignment will be injected here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        // Import Firebase modules
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signOut, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, addDoc, collection, query, where, getDocs, onSnapshot, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- Firebase Configuration ---
+        // This configuration is a placeholder and will be automatically replaced in a real environment.
+        const firebaseConfig = typeof __firebase_config !== 'undefined' 
+            ? JSON.parse(__firebase_config)
+            : {
+                apiKey: "YOUR_API_KEY", // Replace with your actual config
+                authDomain: "YOUR_AUTH_DOMAIN",
+                projectId: "YOUR_PROJECT_ID",
+                storageBucket: "YOUR_STORAGE_BUCKET",
+                messagingSenderId: "YOUR_SENDER_ID",
+                appId: "YOUR_APP_ID"
+              };
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-task-app';
+
+        // --- Initialize Firebase ---
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // --- Application State ---
+        let currentUser = null;
+        let userRole = null; // 'student', 'teacher', 'admin'
+        let unsubscribeListeners = []; // To store Firestore listeners
+
+        // --- Hardcoded Passwords for Demo ---
+        const DEMO_PASSWORDS = {
+            student: 'siswa123',
+            teacher: 'guru456',
+            admin: 'admin789'
+        };
+
+        // --- UI Element References ---
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const views = document.querySelectorAll('.view');
+        const mainContent = document.getElementById('main-content');
+        const appHeader = document.getElementById('app-header');
+        const userInfo = document.getElementById('user-info');
+        const userIdDisplay = document.getElementById('user-id-display');
+        const passwordInput = document.getElementById('password-input');
+        const loginErrorBox = document.getElementById('login-error');
+
+        // --- Utility Functions ---
+        const showView = (viewId) => {
+            views.forEach(view => {
+                view.classList.remove('active');
+            });
+            const activeView = document.getElementById(viewId);
+            if (activeView) {
+                activeView.classList.add('active');
+            }
+        };
+        
+        const showLoading = (show) => {
+            loadingSpinner.style.display = show ? 'flex' : 'none';
+        }
+
+        const formatDate = (timestamp) => {
+            if (!timestamp) return 'N/A';
+            if (timestamp.seconds) { // Handle Firebase Timestamp format
+                return new Date(timestamp.seconds * 1000).toLocaleString('id-ID', {
+                    dateStyle: 'full',
+                    timeStyle: 'short'
+                });
+            }
+            // Handle ISO string format which is used for dueDate property 
+            const date = new Date(timestamp);
+             if (isNaN(date)) return 'N/A';
+             return date.toLocaleString('id-ID', {
+                    dateStyle: 'full',
+                    timeStyle: 'short'
+                });
+        }
+        
+        // --- Data Seeding (for demo purposes) ---
+        const seedDatabase = async () => {
+            console.log("Checking if seeding is necessary...");
+            const seedRef = doc(db, `artifacts/${appId}/public/data/app_config`, "seeded");
+            const seedSnap = await getDoc(seedRef);
+
+            if (seedSnap.exists()) {
+                console.log("Database already seeded.");
+                // We will hide the spinner later in the auth state check
+                return;
+            }
+
+            console.log("Seeding database...");
+
+            const teacher1Id = "teacher01";
+            const student1Id = "student01";
+            const student2Id = "student02";
+            const admin1Id = "admin01";
+
+            // Users
+            await setDoc(doc(db, `artifacts/${appId}/public/data/users`, teacher1Id), { name: "Budi Santoso (Guru)", role: "teacher", email: "budi@sekolah.id" });
+            await setDoc(doc(db, `artifacts/${appId}/public/data/users`, student1Id), { name: "Ani Yudhoyono (Siswa)", role: "student", email: "ani@sekolah.id" });
+            await setDoc(doc(db, `artifacts/${appId}/public/data/users`, student2Id), { name: "Cahyo Kumolo (Siswa)", role: "student", email: "cahyo@sekolah.id" });
+            await setDoc(doc(db, `artifacts/${appId}/public/data/users`, admin1Id), { name: "Admin Utama", role: "admin", email: "admin@sekolah.id" });
+
+            // Classes
+            await setDoc(doc(db, `artifacts/${appId}/public/data/classes`, "kelas-sains-01"), {
+                name: "Kelas Sains 10A",
+                teacherId: teacher1Id,
+                studentIds: [student1Id, student2Id],
+                subject: "Sains"
+            });
+
+            await setDoc(doc(db, `artifacts/${appId}/public/data/classes`, "kelas-matematika-01"), {
+                name: "Kelas Matematika 10A",
+                teacherId: teacher1Id,
+                studentIds: [student1Id, student2Id],
+                subject: "Matematika"
+            });
+
+            // Assignments
+            const dueDate1 = new Date();
+            dueDate1.setDate(dueDate1.getDate() + 7);
+            await addDoc(collection(db, `artifacts/${appId}/public/data/assignments`), {
+                title: "Laporan Praktikum Biologi Sel",
+                description: "Buat laporan lengkap dari praktikum pengamatan sel hewan dan tumbuhan.",
+                dueDate: dueDate1.toISOString(),
+                classId: "kelas-sains-01",
+                teacherId: teacher1Id,
+                subject: "Sains",
+                createdAt: serverTimestamp()
+            });
+
+            const dueDate2 = new Date();
+            dueDate2.setDate(dueDate2.getDate() + 10);
+            await addDoc(collection(db, `artifacts/${appId}/public/data/assignments`), {
+                title: "Latihan Soal Aljabar",
+                description: "Kerjakan soal-soal aljabar pada halaman 50 buku paket.",
+                dueDate: dueDate2.toISOString(),
+                classId: "kelas-matematika-01",
+                teacherId: teacher1Id,
+                subject: "Matematika",
+                createdAt: serverTimestamp()
+            });
+
+            // Mark as seeded
+            await setDoc(seedRef, { seeded: true, timestamp: serverTimestamp() });
+            console.log("Database seeding complete.");
+        };
+
+
+        // --- Authentication Logic ---
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                // Seed database only after we have an authenticated user (to use the user's ID for private data in a real scenario)
+                await seedDatabase(); 
+                
+                // If a role was already selected (during the login attempt), proceed.
+                if(userRole) {
+                    await setupUserSession(user.uid, userRole);
+                } else {
+                    // If auth completes but no role was chosen, stay on login view
+                    showLoading(false);
+                }
+            } else {
+                // User is signed out.
+                currentUser = null;
+                userRole = null;
+                cleanupListeners();
+                mainContent.style.display = 'none';
+                appHeader.style.display = 'none';
+                showView('login-view');
+                userIdDisplay.textContent = '';
+                passwordInput.value = ''; // Clear password on logout
+                showLoading(false);
+            }
+        });
+
+        const handleLoginAttempt = (role) => {
+            loginErrorBox.classList.add('hidden'); // Clear previous errors
+            const enteredPassword = passwordInput.value;
+
+            if (enteredPassword !== DEMO_PASSWORDS[role]) {
+                loginErrorBox.classList.remove('hidden');
+                passwordInput.value = ''; // Clear password on failure
+                return;
+            }
+
+            // Password correct, proceed with role setting and session setup
+            showLoading(true);
+            userRole = role; // Set the chosen role
+            if (currentUser) {
+                // If authentication is already complete, setup the session immediately.
+                setupUserSession(currentUser.uid, role);
+            }
+            // If authentication is NOT yet complete, onAuthStateChanged listener will call setupUserSession.
+        }
+        
+        const getMockUserId = (role) => {
+            const mockIds = { student: 'student01', teacher: 'teacher01', admin: 'admin01' };
+            return mockIds[role] || crypto.randomUUID();
+        };
+
+        const setupUserSession = async (uid, role) => {
+            // For demo, we use a fixed mock user ID based on role
+            const mockUid = getMockUserId(role);
+            const userRef = doc(db, `artifacts/${appId}/public/data/users`, mockUid);
+            const userSnap = await getDoc(userRef);
+
+            if (userSnap.exists()) {
+                const userData = userSnap.data();
+                userInfo.textContent = `Masuk sebagai: ${userData.name}`;
+                userIdDisplay.textContent = `Demo User ID: ${mockUid}`; // Show mock ID for context
+
+                mainContent.style.display = 'block';
+                appHeader.style.display = 'flex';
+                showView(`${role}-dashboard-view`);
+                
+                // Load data based on role
+                switch (role) {
+                    case 'student':
+                        loadStudentDashboard(mockUid);
+                        break;
+                    case 'teacher':
+                        loadTeacherDashboard(mockUid);
+                        break;
+                    case 'admin':
+                        loadAdminDashboard();
+                        break;
+                }
+            } else {
+                console.error("Mock user not found!");
+                console.error("Gagal memuat data pengguna demo.");
+            }
+            showLoading(false);
+        };
+
+        document.getElementById('logout-button').addEventListener('click', () => {
+             signOut(auth);
+        });
+
+        // --- Student Functions ---
+        const loadStudentDashboard = async (studentId) => {
+            // Find classes the student is in
+            const classesQuery = query(collection(db, `artifacts/${appId}/public/data/classes`), where("studentIds", "array-contains", studentId));
+            const classesSnapshot = await getDocs(classesQuery);
+            const studentClasses = classesSnapshot.docs.map(d => ({id: d.id, ...d.data()}));
+
+            if (studentClasses.length === 0) {
+                document.getElementById('student-assignments-list').innerHTML = `<p>Anda belum terdaftar di kelas manapun.</p>`;
+                document.getElementById('student-subject-filters').innerHTML = '';
+                return;
+            }
+            
+            // Create subject filters
+            const subjects = [...new Set(studentClasses.map(c => c.subject))].sort();
+            const filterContainer = document.getElementById('student-subject-filters');
+            filterContainer.innerHTML = `<button class="subject-filter-btn active bg-indigo-600 text-white font-semibold py-2 px-4 rounded-full text-sm" data-subject="all">Semua Mapel</button>`;
+            subjects.forEach(subject => {
+                if(subject) { // Ensure subject is not undefined
+                    filterContainer.innerHTML += `<button class="subject-filter-btn bg-white text-gray-700 font-semibold py-2 px-4 rounded-full border text-sm" data-subject="${subject}">${subject}</button>`;
+                }
+            });
+
+            const renderAssignments = (subjectFilter) => {
+                cleanupListeners(); // Clean previous listeners
+                const classIds = studentClasses.length > 0 ? studentClasses.map(c => c.id) : ["dummy-id"]; // Prevent empty 'in' query error
+
+                let assignmentsQuery = query(collection(db, `artifacts/${appId}/public/data/assignments`), where("classId", "in", classIds));
+                // Note: Firestore does not allow chaining where clauses on different fields without an index, so we filter by subject in JS memory.
+                // However, since we are using a fixed dataset for a single class structure, we can temporarily use it here for demo:
+                // if (subjectFilter !== 'all') { assignmentsQuery = query(assignmentsQuery, where("subject", "==", subjectFilter)); }
+
+                const unsubscribe = onSnapshot(assignmentsQuery, async (snapshot) => {
+                    let assignmentsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    
+                    if (subjectFilter !== 'all') {
+                        assignmentsData = assignmentsData.filter(a => a.subject === subjectFilter);
+                    }
+                    
+                    const assignmentsList = document.getElementById('student-assignments-list');
+                    assignmentsList.innerHTML = '';
+                    if (assignmentsData.length === 0) {
+                        assignmentsList.innerHTML = `<p class="col-span-full text-center text-gray-500">Tidak ada tugas untuk mata pelajaran ini.</p>`;
+                        return;
+                    }
+
+                    const assignmentPromises = assignmentsData.map(async (assignment) => {
+                        // Check for submission
+                        const submissionQuery = query(collection(db, `artifacts/${appId}/public/data/submissions`),
+                            where("assignmentId", "==", assignment.id),
+                            where("studentId", "==", studentId)
+                        );
+                        const submissionSnapshot = await getDocs(submissionQuery);
+                        let submissionStatus = 'Belum Dikerjakan';
+                        let statusColor = 'bg-red-100 text-red-800';
+                        let submission = null;
+
+                        if (!submissionSnapshot.empty) {
+                            submission = {id: submissionSnapshot.docs[0].id, ...submissionSnapshot.docs[0].data()};
+                            if (submission.grade) {
+                                submissionStatus = `Dinilai: ${submission.grade}`;
+                                statusColor = 'bg-green-100 text-green-800';
+                            } else {
+                                submissionStatus = 'Sudah Dikumpulkan';
+                                statusColor = 'bg-blue-100 text-blue-800';
+                            }
+                        } else {
+                            const dueDate = new Date(assignment.dueDate);
+                            if (dueDate < new Date()) {
+                                 submissionStatus = 'Terlambat';
+                                 statusColor = 'bg-yellow-100 text-yellow-800';
+                            }
+                        }
+
+                        return { ...assignment, submissionStatus, statusColor, submission };
+                    });
+
+                    const assignments = await Promise.all(assignmentPromises);
+
+                    assignments.sort((a,b) => new Date(a.dueDate) - new Date(b.dueDate));
+
+                    assignments.forEach(assignment => {
+                         const card = document.createElement('div');
+                         card.className = "bg-white p-5 rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 cursor-pointer";
+                         card.innerHTML = `
+                            <div class="flex justify-between items-start">
+                                 <div>
+                                    <h3 class="font-bold text-lg text-gray-800">${assignment.title}</h3>
+                                    <p class="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-1 rounded-full inline-block mt-2">${assignment.subject}</p>
+                                 </div>
+                                 <span class="text-xs font-semibold px-2 py-1 rounded-full ${assignment.statusColor} flex-shrink-0">${assignment.submissionStatus}</span>
+                             </div>
+                             <p class="text-sm text-gray-500 mt-2">Tenggat: ${formatDate(assignment.dueDate)}</p>
+                             <p class="text-sm text-gray-600 mt-3 truncate">${assignment.description}</p>
+                         `;
+                         card.onclick = () => showAssignmentDetail(assignment, studentId);
+                         assignmentsList.appendChild(card);
+                    });
+                });
+                unsubscribeListeners.push(unsubscribe);
+            };
+
+            // Add event listeners to filters
+            filterContainer.onclick = (e) => { // Use onclick for delegation
+                const button = e.target.closest('.subject-filter-btn');
+                if (button) {
+                    filterContainer.querySelectorAll('.subject-filter-btn').forEach(btn => {
+                        btn.classList.remove('active', 'bg-indigo-600', 'text-white');
+                        btn.classList.add('bg-white', 'text-gray-700');
+                    });
+                    button.classList.add('active', 'bg-indigo-600', 'text-white');
+                    button.classList.remove('bg-white', 'text-gray-700');
+                    
+                    renderAssignments(button.dataset.subject);
+                }
+            };
+
+            // Initial render
+            renderAssignments('all');
+        };
+
+        const showAssignmentDetail = (assignment, studentId) => {
+            const detailView = document.getElementById('assignment-detail-view');
+            const submission = assignment.submission;
+            let submissionHTML = `
+                <div class="mt-6">
+                    <h4 class="font-semibold text-lg mb-4">Kumpulkan Tugas Anda</h4>
+                    <div class="bg-gray-50 p-4 rounded-lg border border-dashed">
+                        <input type="file" id="submission-file-input" class="file-input">
+                        <label for="submission-file-input" class="file-input-label">
+                            <i class="fas fa-upload mr-2"></i> Pilih File
+                        </label>
+                        <span id="file-name-display" class="ml-4 text-gray-600">Tidak ada file yang dipilih</span>
+                        <button id="submit-assignment-btn" class="mt-4 w-full bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg">Kumpulkan</button>
+                    </div>
+                </div>
+            `;
+
+            if (submission) {
+                submissionHTML = `
+                    <div class="mt-8 bg-blue-50 p-6 rounded-xl border border-blue-200">
+                        <h4 class="font-semibold text-lg mb-4 text-blue-800">Status Pengumpulan</h4>
+                        <p><strong class="font-medium">Waktu Kumpul:</strong> ${formatDate(submission.submittedAt)}</p>
+                        <p><strong class="font-medium">File Terkirim:</strong> ${submission.fileName}</p>
+                        ${submission.grade ? `
+                            <div class="mt-4 pt-4 border-t">
+                                <h5 class="font-semibold text-green-700">Penilaian</h5>
+                                <p><strong class="font-medium">Nilai:</strong> <span class="text-2xl font-bold text-green-600">${submission.grade}</span></p>
+                                <p class="mt-2"><strong class="font-medium">Umpan Balik:</strong></p>
+                                <div class="bg-white p-3 rounded-md mt-1">${submission.feedback || 'Tidak ada umpan balik.'}</div>
+                            </div>
+                        ` : '<p class="mt-2 text-blue-600">Tugas Anda sedang menunggu penilaian dari guru.</p>'}
+                    </div>
+                `;
+            }
+
+            detailView.innerHTML = `
+                <div class="bg-white p-8 rounded-2xl shadow-lg max-w-4xl mx-auto">
+                    <button id="back-to-student-dashboard" class="mb-6 text-indigo-600 hover:text-indigo-800 font-semibold"><i class="fas fa-arrow-left mr-2"></i>Kembali ke Dasbor</button>
+                    <h2 class="text-3xl font-extrabold text-gray-900 mb-2">${assignment.title}</h2>
+                    <p class="text-gray-500 mb-6">Tenggat: ${formatDate(assignment.dueDate)}</p>
+                    <div class="prose max-w-none">
+                        <p>${assignment.description.replace(/\n/g, '<br>')}</p>
+                    </div>
+                    ${submissionHTML}
+                </div>
+            `;
+            
+            document.getElementById('back-to-student-dashboard').onclick = () => showView('student-dashboard-view');
+            
+            if (!submission) {
+                document.getElementById('submission-file-input').addEventListener('change', (e) => {
+                    const fileName = e.target.files[0] ? e.target.files[0].name : 'Tidak ada file yang dipilih';
+                    document.getElementById('file-name-display').textContent = fileName;
+                });
+                document.getElementById('submit-assignment-btn').onclick = () => submitAssignment(assignment.id, studentId);
+            }
+            
+            showView('assignment-detail-view');
+        }
+
+        const submitAssignment = async (assignmentId, studentId) => {
+            const fileInput = document.getElementById('submission-file-input');
+            const file = fileInput.files[0];
+            if (!file) {
+                console.error("Silakan pilih file untuk dikumpulkan.");
+                return;
+            }
+
+            showLoading(true);
+            try {
+                // In a real app, you would upload the file to Firebase Storage here.
+                // For this demo, we'll just record the submission in Firestore.
+                await addDoc(collection(db, `artifacts/${appId}/public/data/submissions`), {
+                    assignmentId: assignmentId,
+                    studentId: studentId,
+                    submittedAt: serverTimestamp(),
+                    fileName: file.name,
+                    fileUrl: `mock/path/${file.name}`, // Placeholder URL
+                    grade: null,
+                    feedback: ''
+                });
+                console.log("Tugas berhasil dikumpulkan!");
+                showView('student-dashboard-view');
+            } catch (error) {
+                console.error("Error submitting assignment: ", error);
+                console.error("Gagal mengumpulkan tugas.");
+            } finally {
+                showLoading(false);
+            }
+        };
+
+
+        // --- Teacher Functions ---
+        const loadTeacherDashboard = (teacherId) => {
+            const renderAssignments = (subjectFilter) => {
+                cleanupListeners();
+                let assignmentsQuery = query(collection(db, `artifacts/${appId}/public/data/assignments`), where("teacherId", "==", teacherId));
+                
+                // Fetch all assignments first, then filter in memory if necessary
+                const unsubscribe = onSnapshot(assignmentsQuery, async (snapshot) => {
+                    let assignments = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+                    if(subjectFilter && subjectFilter !== 'all') {
+                        assignments = assignments.filter(a => a.subject === subjectFilter);
+                    }
+                    
+                    const assignmentsList = document.getElementById('teacher-assignments-list');
+                    assignmentsList.innerHTML = '';
+                     if (assignments.length === 0) {
+                        assignmentsList.innerHTML = `<p class="text-center text-gray-500">Tidak ada tugas untuk mata pelajaran ini.</p>`;
+                        return;
+                    }
+
+                    assignments.sort((a,b) => new Date(b.createdAt?.seconds*1000 || 0) - new Date(a.createdAt?.seconds*1000 || 0));
+
+                    for (const assignment of assignments) {
+                        const submissionsQuery = query(collection(db, `artifacts/${appId}/public/data/submissions`), where("assignmentId", "==", assignment.id));
+                        const submissionsSnapshot = await getDocs(submissionsQuery);
+                        const classDoc = await getDoc(doc(db, `artifacts/${appId}/public/data/classes`, assignment.classId));
+                        const className = classDoc.exists() ? classDoc.data().name : 'Kelas tidak diketahui';
+                        const totalStudents = classDoc.exists() ? classDoc.data().studentIds.length : 0;
+                        
+                        const card = document.createElement('div');
+                        card.className = "bg-white p-5 rounded-xl shadow-md";
+                        card.innerHTML = `
+                             <div class="flex flex-col md:flex-row justify-between md:items-center">
+                                <div>
+                                    <div class="flex items-center gap-3">
+                                        <h3 class="font-bold text-lg">${assignment.title}</h3>
+                                        <span class="text-xs font-medium text-gray-500 bg-gray-100 px-2 py-1 rounded-full">${assignment.subject}</span>
+                                    </div>
+                                    <p class="text-sm text-gray-500 mt-1">${className} | Tenggat: ${formatDate(assignment.dueDate)}</p>
+                                </div>
+                                <div class="mt-4 md:mt-0 flex items-center space-x-4">
+                                    <div class="text-center">
+                                        <p class="font-bold text-xl text-indigo-600">${submissionsSnapshot.size}</p>
+                                        <p class="text-xs text-gray-500">/ ${totalStudents} Mengumpulkan</p>
+                                    </div>
+                                    <button data-id="${assignment.id}" class="view-submissions-btn bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg">Lihat Pengumpulan</button>
+                                </div>
+                            </div>
+                        `;
+                        assignmentsList.appendChild(card);
+                    }
+                });
+                unsubscribeListeners.push(unsubscribe);
+            };
+
+            const setupFilters = async () => {
+                const assignmentsQuery = query(collection(db, `artifacts/${appId}/public/data/assignments`), where("teacherId", "==", teacherId));
+                const assignmentsSnapshot = await getDocs(assignmentsQuery);
+                const subjects = [...new Set(assignmentsSnapshot.docs.map(d => d.data().subject))].sort();
+
+                const filterContainer = document.getElementById('teacher-subject-filters');
+                filterContainer.innerHTML = `<button class="subject-filter-btn active bg-indigo-600 text-white font-semibold py-2 px-4 rounded-full text-sm" data-subject="all">Semua Mapel</button>`;
+                subjects.forEach(subject => {
+                    if(subject) {
+                         filterContainer.innerHTML += `<button class="subject-filter-btn bg-white text-gray-700 font-semibold py-2 px-4 rounded-full border text-sm" data-subject="${subject}">${subject}</button>`;
+                    }
+                });
+                
+                filterContainer.onclick = (e) => {
+                    const button = e.target.closest('.subject-filter-btn');
+                    if (button) {
+                        filterContainer.querySelectorAll('.subject-filter-btn').forEach(btn => {
+                            btn.classList.remove('active', 'bg-indigo-600', 'text-white');
+                            btn.classList.add('bg-white', 'text-gray-700');
+                        });
+                        button.classList.add('active', 'bg-indigo-600', 'text-white');
+                        button.classList.remove('bg-white', 'text-gray-700');
+                        
+                        renderAssignments(button.dataset.subject);
+                    }
+                };
+            };
+
+            setupFilters();
+            renderAssignments('all');
+        };
+
+        const setupAssignmentForm = async (teacherId, assignment = null) => {
+            const form = document.getElementById('assignment-form');
+            form.reset();
+            document.getElementById('assignment-form-title').textContent = assignment ? 'Edit Tugas' : 'Buat Tugas Baru';
+            document.getElementById('assignment-id-input').value = assignment ? assignment.id : '';
+
+            // Populate classes
+            const classSelect = document.getElementById('assignment-class');
+            classSelect.innerHTML = '<option value="">Memuat kelas...</option>';
+            const classesQuery = query(collection(db, `artifacts/${appId}/public/data/classes`), where("teacherId", "==", teacherId));
+            const classesSnapshot = await getDocs(classesQuery);
+            classSelect.innerHTML = '';
+            classesSnapshot.forEach(doc => {
+                classSelect.innerHTML += `<option value="${doc.id}">${doc.data().name}</option>`;
+            });
+
+            if (assignment) {
+                document.getElementById('assignment-title').value = assignment.title;
+                document.getElementById('assignment-subject').value = assignment.subject || '';
+                document.getElementById('assignment-description').value = assignment.description;
+                document.getElementById('assignment-due-date').value = new Date(assignment.dueDate).toISOString().slice(0, 16);
+                classSelect.value = assignment.classId;
+            }
+
+            showView('assignment-form-view');
+        };
+
+        const saveAssignment = async (teacherId) => {
+            const assignmentId = document.getElementById('assignment-id-input').value;
+            const assignmentData = {
+                title: document.getElementById('assignment-title').value,
+                subject: document.getElementById('assignment-subject').value,
+                description: document.getElementById('assignment-description').value,
+                dueDate: document.getElementById('assignment-due-date').value,
+                classId: document.getElementById('assignment-class').value,
+                teacherId: teacherId
+            };
+            
+            if (!assignmentData.title || !assignmentData.subject || !assignmentData.dueDate || !assignmentData.classId) {
+                console.error("Judul, mata pelajaran, tenggat waktu, dan kelas wajib diisi.");
+                return;
+            }
+
+            showLoading(true);
+            try {
+                if (assignmentId) {
+                    // Update existing
+                    await setDoc(doc(db, `artifacts/${appId}/public/data/assignments`, assignmentId), assignmentData, { merge: true });
+                } else {
+                    // Create new
+                    assignmentData.createdAt = serverTimestamp();
+                    await addDoc(collection(db, `artifacts/${appId}/public/data/assignments`), assignmentData);
+                }
+                console.log("Tugas berhasil disimpan!");
+                showView('teacher-dashboard-view');
+            } catch (error) {
+                console.error("Error saving assignment: ", error);
+                console.error("Gagal menyimpan tugas.");
+            } finally {
+                showLoading(false);
+            }
+        };
+
+        const showSubmissionList = async (assignmentId) => {
+            const container = document.getElementById('submission-list-container');
+            container.innerHTML = '<p>Memuat data...</p>';
+            showView('submission-detail-view');
+
+            const assignmentDoc = await getDoc(doc(db, `artifacts/${appId}/public/data/assignments`, assignmentId));
+            if(!assignmentDoc.exists()) {
+                 container.innerHTML = '<p>Tugas tidak ditemukan.</p>';
+                 return;
+            }
+            const assignment = {id: assignmentDoc.id, ...assignmentDoc.data()};
+            document.getElementById('submission-detail-title').textContent = `Pengumpulan untuk: ${assignment.title}`;
+
+            const classDoc = await getDoc(doc(db, `artifacts/${appId}/public/data/classes`, assignment.classId));
+            const studentIds = classDoc.exists() ? classDoc.data().studentIds : [];
+
+            const submissionsQuery = query(collection(db, `artifacts/${appId}/public/data/submissions`), where("assignmentId", "==", assignmentId));
+            const submissionsSnapshot = await getDocs(submissionsQuery);
+            const submissions = submissionsSnapshot.docs.map(d => ({id: d.id, ...d.data()}));
+
+            let tableHTML = `
+                <div class="overflow-x-auto">
+                    <table class="min-w-full bg-white">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Siswa</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">File</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nilai</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">`;
+
+            for (const studentId of studentIds) {
+                const studentDoc = await getDoc(doc(db, `artifacts/${appId}/public/data/users`, studentId));
+                const studentName = studentDoc.exists() ? studentDoc.data().name : 'Siswa Tidak Diketahui';
+                const submission = submissions.find(s => s.studentId === studentId);
+                
+                if (submission) {
+                     tableHTML += `
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">${studentName}</td>
+                            <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Sudah Mengumpulkan</span></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${submission.fileName}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <input type="number" id="grade-${submission.id}" value="${submission.grade || ''}" class="w-20 border-gray-300 rounded-md" placeholder="0-100">
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <button data-submission-id="${submission.id}" class="grade-btn text-indigo-600 hover:text-indigo-900">Simpan Nilai</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="5" class="px-6 py-4">
+                                <textarea id="feedback-${submission.id}" class="w-full border-gray-300 rounded-md" placeholder="Beri umpan balik...">${submission.feedback || ''}</textarea>
+                            </td>
+                        </tr>
+                     `;
+                } else {
+                     tableHTML += `
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">${studentName}</td>
+                            <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Belum Mengumpulkan</span></td>
+                            <td class="px-6 py-4" colspan="3"></td>
+                        </tr>
+                     `;
+                }
+            }
+            tableHTML += `</tbody></table></div>`;
+            container.innerHTML = tableHTML;
+        };
+
+        const saveGrade = async (submissionId) => {
+            const grade = document.getElementById(`grade-${submissionId}`).value;
+            const feedback = document.getElementById(`feedback-${submissionId}`).value;
+
+            if (grade < 0 || grade > 100) {
+                console.error("Nilai harus antara 0 dan 100.");
+                return;
+            }
+
+            showLoading(true);
+            try {
+                const submissionRef = doc(db, `artifacts/${appId}/public/data/submissions`, submissionId);
+                await updateDoc(submissionRef, {
+                    grade: Number(grade),
+                    feedback: feedback
+                });
+                console.log("Nilai berhasil disimpan.");
+            } catch (error) {
+                console.error("Error saving grade:", error);
+                console.error("Gagal menyimpan nilai.");
+            } finally {
+                showLoading(false);
+            }
+        };
+
+        // --- Admin Functions ---
+        const loadAdminDashboard = () => {
+             // Load Users
+            const usersUnsubscribe = onSnapshot(collection(db, `artifacts/${appId}/public/data/users`), (snapshot) => {
+                const listContainer = document.getElementById('admin-users-list');
+                let tableHTML = `<table class="min-w-full divide-y divide-gray-200"><thead class="bg-gray-50"><tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Peran</th>
+                </tr></thead><tbody class="bg-white divide-y divide-gray-200">`;
+                snapshot.forEach(doc => {
+                    const user = doc.data();
+                    tableHTML += `<tr>
+                        <td class="px-6 py-4 whitespace-nowrap">${user.name}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">${user.email}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">${user.role}</td>
+                    </tr>`;
+                });
+                tableHTML += '</tbody></table>';
+                listContainer.innerHTML = tableHTML;
+            });
+            unsubscribeListeners.push(usersUnsubscribe);
+
+            // Load Classes
+            const classesUnsubscribe = onSnapshot(collection(db, `artifacts/${appId}/public/data/classes`), (snapshot) => {
+                 const listContainer = document.getElementById('admin-classes-list');
+                 let tableHTML = `<table class="min-w-full divide-y divide-gray-200"><thead class="bg-gray-50"><tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama Kelas</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Jumlah Siswa</th>
+                </tr></thead><tbody class="bg-white divide-y divide-gray-200">`;
+                 snapshot.forEach(doc => {
+                    const cls = doc.data();
+                    tableHTML += `<tr>
+                        <td class="px-6 py-4 whitespace-nowrap">${cls.name}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">${cls.studentIds.length}</td>
+                    </tr>`;
+                });
+                tableHTML += '</tbody></table>';
+                listContainer.innerHTML = tableHTML;
+            });
+            unsubscribeListeners.push(classesUnsubscribe);
+        };
+
+        // --- Event Listeners ---
+        document.querySelectorAll('.login-btn').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const role = e.target.closest('.login-btn').dataset.role;
+                handleLoginAttempt(role);
+            });
+        });
+
+        document.getElementById('create-assignment-btn').addEventListener('click', () => setupAssignmentForm(getMockUserId('teacher')));
+        document.getElementById('cancel-assignment-form').addEventListener('click', () => showView('teacher-dashboard-view'));
+        document.getElementById('assignment-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            saveAssignment(getMockUserId('teacher'));
+        });
+        document.getElementById('teacher-dashboard-view').addEventListener('click', (e) => {
+            if (e.target.classList.contains('view-submissions-btn')) {
+                const assignmentId = e.target.dataset.id;
+                showSubmissionList(assignmentId);
+            }
+        });
+         document.getElementById('submission-detail-view').addEventListener('click', (e) => {
+            if (e.target.id === 'back-to-teacher-dashboard') {
+                showView('teacher-dashboard-view');
+            } else if (e.target.classList.contains('grade-btn')) {
+                const submissionId = e.target.dataset.submissionId;
+                saveGrade(submissionId);
+            }
+        });
+
+        // --- Cleanup ---
+        const cleanupListeners = () => {
+            unsubscribeListeners.forEach(unsubscribe => unsubscribe());
+            unsubscribeListeners = [];
+        };
+
+        // --- App Initialization ---
+        const initApp = async () => {
+            // This function is called once to start the authentication process.
+            try {
+                // It checks for a token provided by the environment.
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    // If no token, it signs in anonymously (for local testing).
+                    await signInAnonymously(auth);
+                }
+                // The onAuthStateChanged listener will take over from here.
+            } catch (error) {
+                console.error("Initial sign-in failed:", error);
+                console.error("Gagal melakukan otentikasi awal.");
+                showLoading(false);
+            }
+        };
+
+        initApp();
+
+    </script>
+</body>
+</html>
